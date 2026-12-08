@@ -125,6 +125,16 @@ class TestTable(unittest.TestCase):
         _, isString, isDate, _ = tab.getColumn(2)
         self.assertTrue(isString)
 
+    def test_from_dataframes_keeps_input(self):
+        # Opening DataFrames should leave the caller's DataFrames unchanged
+        df = pd.DataFrame(data={'Time': ['2024-01-01 00:00:00', '2024-01-01 00:10:00'], 1: ['idA', 73]}, dtype=object)
+        tabList = TableList()
+        tabList.from_dataframes(dataframes=[df], names=['df'])
+        self.assertEqual(list(df.columns), ['Time', 1])
+        self.assertEqual(df['Time'].tolist(), ['2024-01-01 00:00:00', '2024-01-01 00:10:00'])
+        self.assertEqual(df[1].tolist(), ['idA', 73])
+        np.testing.assert_array_equal(tabList[0].columns, ['Index', 'Time', '1'])
+
 if __name__ == '__main__':
 #     TestTable.setUpClass()
 #     TestTable().test_merge()

@@ -74,7 +74,8 @@ class TableList(object): # todo inherit list
         # Returning a list of tables 
         for df,name in zip(dataframes, names):
             if df is not None:
-                self.append(Table(data=df, name=name, dayfirst=self.options['dayfirst']))
+                # Table modifies its data in place: keep the caller's DataFrame intact
+                self.append(Table(data=df.copy(), name=name, dayfirst=self.options['dayfirst']))
 
     def load_tables_from_files(self, filenames=[], fileformats=None, bAdd=False, bReload=False, statusFunction=None):
         """ load multiple files into table list"""
