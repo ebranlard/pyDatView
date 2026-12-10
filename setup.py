@@ -1,4 +1,4 @@
-from setuptools import setup
+from setuptools import setup, find_packages
 
 setup(
     name='pydatview',
@@ -8,7 +8,8 @@ setup(
     author='Emmanuel Branlard',
     author_email='lastname@gmail.com',
     license='MIT',
-    packages=['pydatview'],
+    packages=find_packages(include=['pydatview', 'pydatview.*']),
+    package_data={'pydatview.io.wetb': ['LICENSE.txt', 'AUTHORS.rst']},
     zip_safe=False
 )
 
