@@ -69,6 +69,10 @@ def multiInterp(x, xp, fp, extrap='bounded'):
     x   = np.asarray(x)
     xp  = np.asarray(xp)
     assert fp.shape[1]==len(xp), 'Second dimension of fp should have the same length as xp'
+    # searchsorted below needs xp in increasing order: reverse a key column stored in decreasing order
+    if len(xp)>1 and xp[0]>xp[-1] and np.all(xp[1:]<=xp[:-1]):
+        xp = xp[::-1]
+        fp = fp[:,::-1]
 
     j = np.searchsorted(xp, x, 'left') - 1
     dd  = np.zeros(len(x)) #*np.nan
@@ -168,6 +172,10 @@ def resample_interp(x_old, x_new, y_old=None, df_old=None):
         return df_new
 
     if y_old is not None:
+        # np.interp needs x_old in increasing order, as multiInterp
+        x_old = np.asarray(x_old)
+        if len(x_old)>1 and x_old[0]>x_old[-1] and np.all(x_old[1:]<=x_old[:-1]):
+            x_old, y_old = x_old[::-1], np.asarray(y_old)[::-1]
         return np.interp(x_new, x_old, y_old)
 
 

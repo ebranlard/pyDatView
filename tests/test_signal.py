@@ -85,6 +85,28 @@ class TestSignal(unittest.TestCase):
             Y_new2[:,i] = interpArray(x0, x, Y)
         np.testing.assert_almost_equal(Y_new2, Y_ref)
 
+    def test_interp_decreasing_x(self):
+        # Same results when the x values are stored in decreasing order
+        x = np.linspace(0,1,10)
+        Y = np.stack((x**2, x**3))
+        x_new = np.linspace(-0.8,1.5,20)
+        for extrap in ['bounded', 'nan']:
+            Y_ref = multiInterp(x_new, x, Y, extrap=extrap)
+            Y_new = multiInterp(x_new, x[::-1], Y[:,::-1], extrap=extrap)
+            np.testing.assert_almost_equal(Y_new, Y_ref)
+        # Repeated x value: the step stays on the same side
+        Y_ref = multiInterp([0.999, 1.001], [0, 1, 1, 2], np.array([[0, 9, 11, 20]]))
+        Y_new = multiInterp([0.999, 1.001], [2, 1, 1, 0], np.array([[20, 11, 9, 0]]))
+        np.testing.assert_almost_equal(Y_new, Y_ref)
+
+        # Resampling, with a dataframe or with an array
+        opts = {'name': 'Insert', 'param': [0.5, 1.5]}
+        x_new, df = applySampler(np.array([2, 1, 0]), None, opts, pd.DataFrame({'y': [20, 10, 0]}))
+        np.testing.assert_almost_equal(x_new, [0, 0.5, 1, 1.5, 2])
+        np.testing.assert_almost_equal(df['y'], [0, 5, 10, 15, 20])
+        x_new, y_new = applySampler(np.array([2, 1, 0]), np.array([20, 10, 0]), opts)
+        np.testing.assert_almost_equal(y_new, [0, 5, 10, 15, 20])
+
 
 
 

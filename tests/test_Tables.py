@@ -52,6 +52,15 @@ class TestTable(unittest.TestCase):
         np.testing.assert_almost_equal(df['ColB'] , [np.nan , np.nan , 11  , 11.5 , 12  , 12.5 , 13.0] )
         np.testing.assert_almost_equal(df['Index'], [0,1,2,3,4,5,6])
 
+        # Common column stored in decreasing order in one table
+        tab1=Table(data=pd.DataFrame(data={'t': [2,1,0],'a': [20,10,0]}))
+        tab2=Table(data=pd.DataFrame(data={'t': [0,1,2],'b': [0,1,2]}))
+        tablist = TableList([tab1,tab2])
+        name, df = tablist.mergeTabs(ICommonColPerTab=[1,1])
+        np.testing.assert_almost_equal(df['t'], [0 , 1 , 2 ])
+        np.testing.assert_almost_equal(df['a'], [0 , 10, 20])
+        np.testing.assert_almost_equal(df['b'], [0 , 1 , 2 ])
+
     def test_vstack(self):
         # Vertical stack
         tab1=Table(data=pd.DataFrame(data={'ID0': np.arange(0,3,0.5),'ColA': [10,10.5,11,11.5,12,12.5]}))
